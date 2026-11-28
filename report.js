@@ -26,6 +26,21 @@ const votesYear = document.querySelector("#votes-year");
 const first = document.querySelector("#first");
 const second = document.querySelector("#second");
 const metric = document.querySelector("#metric");
+const townships2026 = townships.map(([town]) => {
+  const totals = villageResults2026[town].reduce((sum, [, , , valid, ...votes]) =>
+    [valid, ...votes].map((count, index) => count + (sum[index] || 0)), []);
+  return [town, ...totals];
+});
+
+function chartYearData() {
+  const current = votesYear.value === "2026";
+  const rows = current ? townships2026 : townships;
+  const names = current ? candidates2026.map(([name]) => name) : historicalNames;
+  const totals = current ? rows[0].slice(1).map((_, i) =>
+    rows.reduce((total, row) => total + row[i + 1], 0)) : sums;
+  return {rows, names, totals};
+}
+
 const modelInput = document.querySelector("#total");
 const heatMetric = document.querySelector("#heat-metric");
 const rankedCandidates = historicalNames.map((_, index) => index)
@@ -132,20 +147,21 @@ function drawDotPlot(container, rows, scale, format, names, gapFormat) {
 }
 
 function drawComparison() {
+  const data = chartYearData();
   const selections = [...new Set([first.value, second.value].filter(Boolean))].map(Number);
   const mode = metric.value;
   const counts = mode === "votes";
-  const names = selections.map(index => historicalNames[index]);
+  const names = selections.map(index => data.names[index]);
   const legend = selections.map((index, series) =>
-    element("span", historicalNames[index] + " ／ 全區 " + numbers.format(sums[index + 1]) + " 票", "series-key series-" + series)
+    element("span", data.names[index] + " ／ " + votesYear.value + " 年全區 " + numbers.format(data.totals[index + 1]) + " 票", "series-key series-" + series)
   );
   document.querySelector("#chart-summary").replaceChildren(...legend);
   document.querySelector("#chart-scale").textContent = counts
     ? "各鄉鎮使用相同票數刻度。連線越長，兩人票數差距越大。"
     : "分母為" + (mode === "local" ? "各鄉鎮有效票。" : "各候選人的全區得票。") + "差距以百分點表示。";
-  const allValues = townships.map(([name, valid, ...votes]) => ({
+  const allValues = data.rows.map(([name, valid, ...votes]) => ({
     name,
-    values: votes.map((amount, index) => counts ? amount : amount / (mode === "local" ? valid : sums[index + 1]))
+    values: votes.map((amount, index) => counts ? amount : amount / (mode === "local" ? valid : data.totals[index + 1]))
   }));
   const upper = Math.max(...allValues.flatMap(row => row.values));
   const rows = allValues.map(({name, values}) => ({name, values: selections.map(index => values[index])}));
@@ -263,20 +279,40 @@ function renderVotesYear() {
   const year = votesYear.value;
   document.querySelector("#vote-charts-2026").hidden = year !== "2026";
   document.querySelector("#vote-charts-2022").hidden = year !== "2022";
+  const {rows, names, totals} = chartYearData();
+  const previous = [first, second].map(select => select.selectedOptions[0]?.textContent);
+  [first, second].forEach((select, index) => {
+    select.replaceChildren(...names.map((name, i) => new Option(name, String(i))));
+    if (index === 1) select.add(new Option("單人檢視", ""), 0);
+    const fallback = index === 0 ? "洪子超" : "洪騰明";
+    const name = names.includes(previous[index]) ? previous[index] : fallback;
+    select.value = index === 1 && previous[index] === "單人檢視" ? "" : String(names.indexOf(name));
+  });
+  if (first.value === second.value) second.value = "";
+  const table = document.querySelector("#vote-table");
+  table.caption.textContent = year + " 年第八選區：各鄉鎮有效票與候選人得票";
+  [table.tHead, table.tBodies[0], table.tFoot].forEach(section => section.replaceChildren());
+  appendTableRow(table.tHead, ["鄉鎮", "有效票", ...names], true);
+  rows.forEach(row => appendTableRow(table.tBodies[0], row));
+  appendTableRow(table.tFoot, ["全區合計", ...totals]);
+  drawComparison();
+  drawHeatmap();
 }
 
 function drawHeatmap() {
+  const data = chartYearData();
+  const order = data.names.map((_, i) => i).sort((a, b) => data.totals[b + 1] - data.totals[a + 1]);
   const local = heatMetric.value === "local";
   const table = document.querySelector("#heat-table");
   const body = table.tBodies[0];
   body.replaceChildren();
-  const rows = rankedCandidates.map(index => townships.map(([, valid, ...votes]) =>
-    votes[index] / (local ? valid : sums[index + 1])
+  const rows = order.map(index => data.rows.map(([, valid, ...votes]) =>
+    votes[index] / (local ? valid : data.totals[index + 1])
   ));
-  const upper = local ? 0.4 : 1;
+  const upper = local ? Math.max(.4, ...rows.flat()) : 1;
   const color = drawHeatKey(document.querySelector("#district-heat-key"), upper, value => percentages.format(value));
   rows.forEach((shares, rank) => {
-    const row = appendTableRow(body, [historicalNames[rankedCandidates[rank]], ...shares.map(share => percentages.format(share))]);
+    const row = appendTableRow(body, [data.names[order[rank]], ...shares.map(share => percentages.format(share))]);
     shares.forEach((share, column) => {
       row.cells[column + 1].style.background = color(share);
     });
@@ -306,13 +342,6 @@ function drawAllocation(total) {
   document.querySelector("#model-summary").textContent = "四鄉鎮合計 " + numbers.format(total) + " 票";
 }
 
-historicalNames.forEach((name, index) => {
-  first.add(new Option(name, String(index)));
-  second.add(new Option(name, String(index)));
-});
-second.add(new Option("單人檢視", ""), 0);
-first.value = "1";
-second.value = "4";
 first.addEventListener("change", () => {
   if (first.value === second.value) second.value = "";
   drawComparison();
@@ -322,9 +351,6 @@ second.addEventListener("change", () => {
   drawComparison();
 });
 metric.addEventListener("change", drawComparison);
-appendTableRow(document.querySelector("#vote-table thead"), ["鄉鎮", "有效票", ...historicalNames], true);
-townships.forEach(row => appendTableRow(document.querySelector("#vote-table tbody"), row));
-appendTableRow(document.querySelector("#vote-table tfoot"), ["全區合計", ...sums]);
 document.querySelector("#model-form").addEventListener("submit", event => {
   event.preventDefault();
   if (modelInput.validity.valid) drawAllocation(modelInput.valueAsNumber);
@@ -342,6 +368,4 @@ renderCurrentCharts();
 if (location.hash === "#compare") votesYear.value = "2022";
 votesYear.addEventListener("change", renderVotesYear);
 renderVotesYear();
-drawHeatmap();
-drawComparison();
 drawAllocation(totalVotes);

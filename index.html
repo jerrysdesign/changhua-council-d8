@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="彰化縣議員第八選區選情資料。查詢二林、芳苑、大城、竹塘 82 個村里的 2026 年戶籍人口與 2022 年開票結果。">
+  <meta name="description" content="彰化縣議員第八選區選情資料。查詢二林、芳苑、大城、竹塘 82 個村里的 2026 年開票結果與 2022 年比較。">
   <title>2026 彰化縣議員第八選區｜選情資料</title>
   <link rel="stylesheet" href="style.css">
   <script src="chart-scales.js" defer></script>
+  <script src="village-data-2026.js" defer></script>
   <script src="report.js" defer></script>
   <script src="village-data.js" defer></script>
   <script src="village-explorer.js" defer></script>
@@ -37,13 +38,13 @@
         <a class="cta" href="#results-2026">查看 2026 開票結果 <span aria-hidden="true">↓</span></a>
       </div>
       <figure class="hero-chart">
-        <figcaption><strong>上屆票量分布</strong><span>2022 年 ／ 59,801 張有效票</span></figcaption>
-        <div class="hero-bar" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <figcaption><strong>2026 有效票分布</strong><span>57,357 張有效票｜較上屆少 2,444 張</span></figcaption>
+        <div class="hero-bar" aria-hidden="true" style="grid-template-columns: 24511fr 16558fr 8343fr 7945fr"><span></span><span></span><span></span><span></span></div>
         <ul class="hero-legend">
-          <li><i class="a"></i>二林鎮 <strong>42.0%</strong></li>
-          <li><i class="b"></i>芳苑鄉 <strong>29.0%</strong></li>
-          <li><i class="c"></i>大城鄉 <strong>14.7%</strong></li>
-          <li><i class="d"></i>竹塘鄉 <strong>14.3%</strong></li>
+          <li><i class="a"></i>二林鎮 <strong>42.7%</strong></li>
+          <li><i class="b"></i>芳苑鄉 <strong>28.9%</strong></li>
+          <li><i class="c"></i>大城鄉 <strong>14.5%</strong></li>
+          <li><i class="d"></i>竹塘鄉 <strong>13.9%</strong></li>
         </ul>
       </figure>
     </div>
@@ -90,6 +91,7 @@
           </div>
         </details>
         <details open><summary>票數差異分析</summary>
+          <article><h3>2026 四鄉鎮最高票</h3><p>二林、竹塘由曾温泉居首，芳苑由洪騰明居首，大城由吳淑娟居首。黃淑儀在竹塘得 1,094 票，較吳淑娟多 328 票；吳淑娟在大城得 2,267 票，較黃淑儀多 1,477 票。四鄉鎮相抵後，兩人全區差 227 票。</p></article>
           <article><h3>有效票減少，投票率接近上屆</h3><p>選舉人少 4,001 人（−4.27%），實際投票少 3,016 人，有效票少 2,444 張（−4.09%）。投票率由 66.47% 降至 66.07%，下降 0.40 個百分點。</p></article>
           <article><h3>最後一席的差距縮小</h3><p>2022 年第 5 名陳一惇與第 6 名謝淑如相差 820 票。2026 年吳淑娟（5,870）與黃淑儀（5,643）相差 227 票，約 0.40 個百分點。吳淑娟同時為全區第五高票及女性最高票。</p></article>
           <article><h3>相同候選人的票數與得票率</h3><p>五位跨屆參選者票數皆下降。張國棟少 107 票，得票率仍由 15.45% 升至 15.93%。洪子超少 876 票、洪騰明少 886 票、吳淑娟少 2,742 票。謝淑如少 5,563 票，本屆登記為無黨籍，上屆由國民黨推薦。</p></article>
@@ -107,7 +109,7 @@
     </section>
 
     <section class="section" id="regions">
-      <div class="section-head"><div><p class="eyebrow">2022 年開票紀錄</p><h2>四鄉鎮的得票地理</h2></div><p>二林與芳苑合計 42,436 票，占全區 71.0%。票量占比的分母是全區有效票，投票率的分母是各鄉鎮選舉人數。</p></div>
+      <div class="section-head"><div><p class="eyebrow">2022 年比較基準</p><h2>四鄉鎮的上屆得票地理</h2></div><p>二林與芳苑合計 42,436 票，占全區 71.0%。票量占比的分母是全區有效票，投票率的分母是各鄉鎮選舉人數。</p></div>
       <div class="region-grid">
         <article class="region a"><div class="region-title"><h3>二林鎮</h3><strong>25,094<span> 票</span></strong></div><p class="caption">占全區 42.0% ／ 投票率 63.87%</p><p>張國棟在二林獲 5,674 票，居鎮內首位。這批票占他全區得票 61.4%。</p><a class="local-drill" href="#villages" data-village-town="二林鎮">查看二林鎮村里開票 <span aria-hidden="true">↓</span></a></article>
         <article class="region b"><div class="region-title"><h3>芳苑鄉</h3><strong>17,342<span> 票</span></strong></div><p class="caption">占全區 29.0% ／ 投票率 66.28%</p><p>洪子超 3,415 票、洪騰明 3,388 票，兩人居鄉內前兩名，相差 27 票。</p><a class="local-drill" href="#villages" data-village-town="芳苑鄉">查看芳苑鄉村里開票 <span aria-hidden="true">↓</span></a></article>
@@ -180,6 +182,7 @@
           </details>
         </section>
       </div>
+      </div>
       <section class="panel historical-chart historical-block" aria-labelledby="heat-title">
         <div class="heat-head">
           <div><h3 id="heat-title">候選人得票熱圖</h3><p class="caption" id="heat-note" aria-live="polite"></p></div>
@@ -203,21 +206,21 @@
         <div id="comparison" class="comparison"></div>
         <details><summary>查看四鄉鎮完整開票表</summary><div class="table-scroll" tabindex="0" role="region" aria-label="四鄉鎮開票表，可橫向捲動"><table id="vote-table"><caption>2022 年第八選區：各鄉鎮有效票與候選人得票</caption><thead></thead><tbody></tbody><tfoot></tfoot></table></div></details>
       </section>
-      </div>
     </section>
 
     <section class="section" id="map" aria-labelledby="map-title">
       <div class="section-head">
         <div><p class="eyebrow">彰化縣議員第八選區</p><h2 id="map-title">村里地圖</h2></div>
-        <p>切換 2026 年戶籍人口與 2022 年開票指標。點選地圖或用清單查找村里。</p>
+        <p>預設顯示 2026 年開票。可切換 2022 年基準，或直接查看同一候選人的得票率變化。</p>
       </div>
       <div class="panel map-panel">
         <div class="controls map-controls">
+          <label>開票年度<select id="map-year"><option value="2026">2026 年</option><option value="2022">2022 年</option></select></label>
           <label>地圖指標<select id="map-metric">
             <option value="population">2026 年戶籍人口</option>
-            <optgroup label="2022 年縣議員開票">
-              <option value="margin" selected>兩人得票率差距</option><option value="share">候選人得票率</option><option value="votes">候選人得票數</option>
-              <option value="winner">各村里最高票</option><option value="turnout">投票率</option><option value="valid">有效票量</option>
+            <optgroup label="縣議員開票">
+              <option value="margin">兩人得票率差距</option><option value="share">候選人得票率</option><option value="votes">候選人得票數</option>
+              <option value="winner" selected>各村里最高票</option><option value="change">候選人得票率變化</option><option value="turnout">投票率</option><option value="valid">有效票量</option>
             </optgroup>
           </select></label>
           <label>地圖範圍<select id="map-town"><option value="">全選區</option></select></label>
@@ -236,12 +239,12 @@
           <aside class="map-readout" aria-label="選取村里資料">
             <label>查找村里<select id="map-place"></select></label>
             <div id="map-detail" aria-live="polite"></div>
-            <a id="map-detail-link" href="#village-detail">看這個村里的 2022 年完整開票 ↓</a>
+            <a id="map-detail-link" href="#village-detail">看這個村里的完整開票 ↓</a>
           </aside>
         </div>
         <section id="map-population-table" aria-labelledby="map-population-title">
           <h3 id="map-population-title">各村里人口與選舉人數</h3>
-          <p class="caption">戶籍人口與戶數統計截至 2026 年 10 月 31 日。本屆選舉人數已核對全選區及四鄉鎮合計，逐村里欄位待核對。詳見<a href="https://vote.cec.gov.tw/2026-local/zh-TW/ST/10007080000000000.html">中選會選舉概況</a>。</p>
+          <p class="caption">戶籍人口與戶數統計截至 2026 年 10 月 31 日。本屆選舉人數按投開票所所轄一般選舉人村里彙整，合計與中選會各鄉鎮一致。詳見<a href="https://vote.cec.gov.tw/2026-local/zh-TW/ST/10007080000000000.html">中選會選舉概況</a>。</p>
           <p id="map-population-summary" class="caption" aria-live="polite"></p>
           <div class="table-scroll" tabindex="0" role="region" aria-label="各村里人口與選舉人數表，可捲動">
             <table>
@@ -251,6 +254,7 @@
           </div>
         </section>
         <p class="caption map-source">
+          <span>2026 年開票資料來自<a href="https://vote.cec.gov.tw/2026-local/zh-TW/T1/10007080000000000.html">中選會</a>，按<a href="https://web.cec.gov.tw/api/file/bf50f838-0df6-4915-917f-6745458e9fcb.pdf">投開票所名冊</a>彙整。</span>
           <span>2022 年開票資料來自 <a href="https://votetw.com/wiki/2022年彰化縣議員選舉第8選舉區投票結果">VoteTW 第八選區</a>。</span>
           <span>2026 年 10 月底人口來自<a href="https://www.chcg.gov.tw/HSO/erhlin/03search/sea_b2_01.aspx">二林戶政事務所村里戶籍報表</a>。選舉人數以選委會公告為準。</span>
           村里界線採<a id="map-source-link" href="https://data.gov.tw/dataset/7440">國土測繪中心圖資</a>（2026 年 8 月版，已簡化）。
@@ -260,16 +264,17 @@
 
     <section class="section" id="villages" aria-labelledby="villages-title">
       <div class="section-head">
-        <div><p class="eyebrow">2022 年第八選區開票</p><h2 id="villages-title">村里開票比較</h2></div>
-        <p>涵蓋二林、芳苑、大城、竹塘共 82 個村里。用雙點圖看兩人差距，或在熱圖中同時比較七位候選人。</p>
+        <div><p class="eyebrow">2026 ／ 2022</p><h2 id="villages-title">村里開票比較</h2></div>
+        <p>涵蓋二林、芳苑、大城、竹塘共 82 個村里。用雙點圖看兩人差距，或在熱圖中同時比較當屆所有候選人。</p>
       </div>
       <div class="panel village-panel">
         <div class="village-toolbar">
           <div class="view-switch" role="group" aria-label="村里圖表">
             <button id="village-dots-tab" type="button" aria-pressed="true">兩人比較</button>
-            <button id="village-heat-tab" type="button" aria-pressed="false">七人熱圖</button>
+            <button id="village-heat-tab" type="button" aria-pressed="false">候選人熱圖</button>
           </div>
           <div class="controls">
+            <label>開票年度<select id="village-year"><option value="2026">2026 年</option><option value="2022">2022 年</option></select></label>
             <label>鄉鎮<select id="village-town"></select></label>
             <label>村里圖表指標<select id="village-metric"><option value="votes">得票數</option><option value="rate">村里內得票率</option></select></label>
           </div>
@@ -297,11 +302,11 @@
           <div><h3>單一村里開票明細</h3><p class="caption" id="village-detail-note" aria-live="polite"></p></div>
           <label>檢視村里<select id="village-name"></select></label>
         </div>
-        <ul class="bars" id="village-detail-bars" aria-label="該村里七位候選人得票"></ul>
+        <ul class="bars" id="village-detail-bars" aria-label="該村里候選人得票"></ul>
         <details>
           <summary>查看所選鄉鎮全部村里的票數表</summary>
           <div class="table-scroll village-scroll" tabindex="0" role="region" aria-label="村里完整開票表，可捲動">
-            <table id="village-full-table"><caption>2022 年第八選區村里開票</caption><thead></thead><tbody></tbody><tfoot></tfoot></table>
+            <table id="village-full-table"><caption>第八選區村里開票</caption><thead></thead><tbody></tbody><tfoot></tfoot></table>
           </div>
         </details>
         <p class="caption village-source"><a id="village-source-link">VoteTW 村里開票原始資料 ↗</a></p>
@@ -309,7 +314,7 @@
     </section>
 
     <section class="section" id="questions">
-      <div class="section-head"><div><p class="eyebrow">2026 年選前觀察</p><h2>這一屆有哪些變化？</h2></div><p>用上屆開票與本屆公報交叉比對。個別選民的態度與投票動機，仍需其他資料驗證。</p></div>
+      <div class="section-head"><div><p class="eyebrow">2026 年選前研究紀錄</p><h2>參選結構與選前假設</h2></div><p>用上屆開票與本屆公報交叉比對。個別選民的態度與投票動機，仍需其他資料驗證。</p></div>
       <div class="observations">
         <article><p class="eyebrow">參選結構</p><h3>從 7 人增加到 9 人</h3><p>五席規模維持。本屆五人也參加過 2022 年同區選舉，其中四人上屆當選。另有四位未列在上屆同區候選人名單。</p></article>
         <article><p class="eyebrow">歷史得票</p><h3>上屆有 14,374 票投給本屆未參選者</h3><p>陳一惇與蔡家豪上屆合計取得全區 24.0% 有效票，其中二林 5,011 票、芳苑 4,405 票、大城 2,019 票、竹塘 2,939 票。這些選民本屆是否投票、選擇誰，仍未知。</p></article>

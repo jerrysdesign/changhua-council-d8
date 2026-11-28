@@ -1,6 +1,7 @@
 "use strict";
 
 const electionMap = {
+  year: document.querySelector("#map-year"),
   svg: document.querySelector("#election-map-svg"),
   metric: document.querySelector("#map-metric"),
   town: document.querySelector("#map-town"),
@@ -15,17 +16,36 @@ const mapColors = {
   first: "#2c6497", second: "#b56836", neutral: "#eef1ed", tie: "#63717e",
   sequential: ["#edf4f8", "#245d90"], symbol: "#285c91"
 };
-const winnerColors = ["#b57a12", "#2b7797", "#86538f", "#8b6350", "#17766c", "#a74053", "#4b58a0"];
-const mapRecords = electionMapGeometry.villages.map(geometry => {
-  const {town, name} = geometry;
-  const [population, households] = villagePopulation2026[town][name];
-  return {
-    ...villageGroups[town].find(village => village.name === name),
-    ...geometry, population, households,
-    key: town + "/" + name
-  };
-});
-const mapByKey = new Map(mapRecords.map(record => [record.key, record]));
+const winnerColors = Object.fromEntries([
+  "謝淑如", "洪子超", "吳淑娟", "蔡家豪", "洪騰明", "張國棟", "陳一惇",
+  "黃淑儀", "洪雅婷", "曾温泉", "洪健興"
+].map((name, index) => [name, [
+  "#a97a10", "#2b7797", "#86538f", "#8b6350", "#17766c", "#a74053",
+  "#4b58a0", "#a74c23", "#536d22", "#654c9c", "#406879"
+][index]]));
+const mapRecordsByYear = Object.fromEntries(["2026", "2022"].map(year => {
+  const groups = year === "2026" ? villageGroups2026 : villageGroups;
+  const records = electionMapGeometry.villages.map(geometry => {
+    const {town, name} = geometry;
+    const [population, households] = villagePopulation2026[town][name];
+    const prior = villageGroups[town].find(village => village.name === name);
+    const current = villageGroups2026[town].find(village => village.name === name);
+    return {
+      ...groups[town].find(village => village.name === name),
+      ...geometry, population, households, prior, current,
+      key: town + "/" + name
+    };
+  });
+  return [year, records];
+}));
+
+function mapRecords() {
+  return mapRecordsByYear[electionMap.year.value];
+}
+
+function selectedMapRecord() {
+  return mapRecords().find(record => record.key === electionMap.place.value);
+}
 
 function svgMark(name, attributes, text) {
   const mark = document.createElementNS("http://www.w3.org/2000/svg", name);
@@ -38,7 +58,11 @@ function mapOptions() {
   const mode = electionMap.metric.value;
   const a = Number(electionMap.first.value);
   const b = Number(electionMap.second.value);
-  return {mode, a, b, first: historicalNames[a], second: historicalNames[b]};
+  const year = electionMap.year.value;
+  const names = namesForYear(year);
+  const first = names[a];
+  const priorIndex = historicalNames.indexOf(first);
+  return {mode, a, b, year, names, first, second: names[b], priorIndex};
 }
 
 function villageWinners(votes) {
@@ -54,6 +78,7 @@ function mapScale(options) {
   const {mode, a, b} = options;
   const symbol = ["votes", "valid", "population"].includes(mode);
   const value = {
+    change: record => record.votes[a] / record.valid - record.prior.votes[options.priorIndex] / record.prior.valid,
     margin: record => (record.votes[a] - record.votes[b]) / record.valid,
     share: record => record.votes[a] / record.valid,
     votes: record => record.votes[a],
@@ -68,25 +93,27 @@ function mapScale(options) {
   if (mode === "winner") {
     return {
       value,
-      color: indices => indices.length > 1 ? mapColors.tie : winnerColors[indices[0]],
-      format: indices => indices.map(index => historicalNames[index]).join("、") + (indices.length > 1 ? " 並列" : ""),
-      legend: [...historicalNames.map((name, index) => [name, winnerColors[index]]), ["最高票並列", mapColors.tie]]
+      color: indices => indices.length > 1 ? mapColors.tie : winnerColors[options.names[indices[0]]],
+      format: indices => indices.map(index => options.names[index]).join("、") + (indices.length > 1 ? " 並列" : ""),
+      legend: [...options.names.map(name => [name, winnerColors[name]]), ["最高票並列", mapColors.tie]]
     };
   }
 
-  if (mode === "margin") {
-    const highest = Math.max(...mapRecords.map(record => Math.abs(value(record))));
-    const max = Math.ceil(highest * 20) / 20;
+  if (mode === "margin" || mode === "change") {
+    const highest = Math.max(...mapRecords().map(record => Math.abs(value(record))));
+    const max = Math.max(0.05, Math.ceil(highest * 20) / 20);
     const colors = [mapColors.second, mapColors.neutral, mapColors.first];
     const color = chartScales.scaleLinear().domain([-max, 0, max]).range(colors).clamp(true);
     return {
       value, color, format: signedPoints,
       gradient: colors,
-      labels: [options.second + " +" + Math.round(max * 100) + " 個百分點", "持平", options.first + " +" + Math.round(max * 100) + " 個百分點"]
+      labels: mode === "change"
+        ? [signedPoints(-max), "持平", signedPoints(max)]
+        : [options.second + " +" + Math.round(max * 100) + " 個百分點", "持平", options.first + " +" + Math.round(max * 100) + " 個百分點"]
     };
   }
 
-  const values = mapRecords.map(value);
+  const values = mapRecords().map(value);
   const maxValue = Math.max(...values);
   if (symbol) {
     const basis = 10 ** Math.floor(Math.log10(maxValue));
@@ -103,7 +130,7 @@ function mapScale(options) {
 
 function mapVisibleRecords() {
   const town = electionMap.town.value;
-  return town ? mapRecords.filter(record => record.town === town) : mapRecords;
+  return town ? mapRecords().filter(record => record.town === town) : mapRecords();
 }
 
 function mapViewBox() {
@@ -188,8 +215,9 @@ function renderMapLegend(scale) {
 }
 
 function renderMapDetail() {
-  const record = mapByKey.get(electionMap.place.value);
-  const {mode, a, b, first, second} = mapOptions();
+  const record = selectedMapRecord();
+  const options = mapOptions();
+  const {mode, a, b, first, second, names, year, priorIndex} = options;
   const selection = document.querySelector("#map-selection");
   selection.replaceChildren(
     svgMark("path", {class: "map-selected", d: record.path}),
@@ -198,16 +226,23 @@ function renderMapDetail() {
 
   const votesLabel = index => numbers.format(record.votes[index]) + " 票（" + percentages.format(record.votes[index] / record.valid) + "）";
   const margin = (record.votes[a] - record.votes[b]) / record.valid;
+  const showChange = mode === "change";
+  const changeRows = showChange ? [
+    ["2026 " + first, votesLabel(a)],
+    ["2022 " + first, numbers.format(record.prior.votes[priorIndex]) + " 票（" + percentages.format(record.prior.votes[priorIndex] / record.prior.valid) + "）"]
+  ] : [];
   const rows = {
+    change: changeRows,
     margin: [[first, votesLabel(a)], [second, votesLabel(b)]],
     share: [[first, votesLabel(a)]],
     votes: [[first, votesLabel(a)]],
-    winner: villageWinners(record.votes).map(index => [historicalNames[index], votesLabel(index)]),
+    winner: villageWinners(record.votes).map(index => [names[index], votesLabel(index)]),
     turnout: [["投票人數", numbers.format(record.ballots) + " 人"], ["選舉人數", numbers.format(record.electors) + " 人"]],
     valid: [["有效票", numbers.format(record.valid) + " 票"], ["無效票", numbers.format(record.ballots - record.valid) + " 票"]],
     population: [["戶數", numbers.format(record.households) + " 戶"]]
   }[mode];
   const headline = {
+    change: showChange ? signedPoints(record.votes[a] / record.valid - record.prior.votes[priorIndex] / record.prior.valid) : "",
     margin: margin === 0 ? "兩人同票" : (margin > 0 ? first : second) + " " + signedPoints(Math.abs(margin)),
     share: percentages.format(record.votes[a] / record.valid),
     votes: numbers.format(record.votes[a]) + " 票",
@@ -217,7 +252,7 @@ function renderMapDetail() {
     population: numbers.format(record.population) + " 人"
   }[mode];
   const footnote = mode === "population" ? "2026 年 10 月 31 日戶籍統計" :
-    "村里有效票 " + numbers.format(record.valid) + " ／ 投票率 " + percentages.format(record.ballots / record.electors);
+    year + " 年・有效票 " + numbers.format(record.valid) + " ／ 投票率 " + percentages.format(record.ballots / record.electors);
   const breakdown = element("dl", undefined, "map-breakdown");
   rows.forEach(([label, value]) => {
     const row = element("div");
@@ -233,13 +268,6 @@ function renderMapDetail() {
   );
 }
 
-const electors2026ByTown = {
-  "二林鎮": 39841,
-  "芳苑鄉": 25876,
-  "大城鄉": 12589,
-  "竹塘鄉": 11469
-};
-
 function renderPopulationTable(records) {
   const table = document.querySelector("#map-population-table");
   const body = table.querySelector("tbody");
@@ -251,14 +279,13 @@ function renderPopulationTable(records) {
   summary.textContent = `${scope} ${records.length} 個村里・${numbers.format(people)} 人・${numbers.format(households)} 戶`;
   const nextRows = document.createDocumentFragment();
   rows.forEach(record => appendTableRow(nextRows, [
-    record.name, record.town, "待核對", record.population, record.households, record.electors
+    record.name, record.town, record.current.electors, record.population, record.households, record.prior.electors
   ]));
   body.replaceChildren(nextRows);
   const footer = table.querySelector("tfoot");
   footer.replaceChildren();
-  const electors2022 = records.reduce((total, record) => total + record.electors, 0);
-  const electors2026 = electionMap.town.value ? electors2026ByTown[scope] :
-    Object.values(electors2026ByTown).reduce((total, count) => total + count, 0);
+  const electors2022 = records.reduce((total, record) => total + record.prior.electors, 0);
+  const electors2026 = records.reduce((total, record) => total + record.current.electors, 0);
   appendTableRow(footer, ["合計", scope, electors2026, people, households, electors2022]);
 }
 
@@ -266,9 +293,10 @@ function renderElectionMap() {
   const options = mapOptions();
   const scale = mapScale(options);
   const records = mapVisibleRecords();
-  document.querySelector("#map-first-field").hidden = !["margin", "share", "votes"].includes(options.mode);
+  document.querySelector("#map-first-field").hidden = !["margin", "share", "votes", "change"].includes(options.mode);
   document.querySelector("#map-second-field").hidden = options.mode !== "margin";
   const notes = {
+    change: "顯示 2026 得票率減去 2022 得票率，單位為百分點。可選兩屆都在本選區參選的人。",
     margin: "用同一村里的有效票算兩人得票率之差。色階以持平為中心，色深表示差距。",
     share: "顏色越深，這位候選人占該村里有效票的比例越高。",
     votes: "圓點面積與這位候選人在該村里的票數成正比。",
@@ -302,20 +330,38 @@ function syncMapPlaces() {
 }
 
 Object.keys(villageGroups).forEach(town => electionMap.town.add(new Option(town, town)));
-historicalNames.forEach((name, index) => {
-  electionMap.first.add(new Option(name, String(index)));
-  electionMap.second.add(new Option(name, String(index)));
+function refreshMapCandidates() {
+  const names = namesForYear(electionMap.year.value);
+  const compareYears = electionMap.metric.value === "change";
+  const previous = [electionMap.first, electionMap.second].map(select => select.selectedOptions[0]?.textContent);
+  [electionMap.first, electionMap.second].forEach((select, index) => {
+    const options = names.flatMap((name, i) => compareYears && !historicalNames.includes(name) ? [] : [new Option(name, String(i))]);
+    select.replaceChildren(...options);
+    const preferred = [previous[index], index === 0 ? "洪子超" : "洪騰明"];
+    const selected = preferred.map(name => options.find(option => option.textContent === name)).find(Boolean);
+    select.value = (selected || options[0]).value;
+  });
+  if (electionMap.first.value === electionMap.second.value) {
+    electionMap.second.selectedIndex = (electionMap.first.selectedIndex + 1) % electionMap.second.options.length;
+  }
+}
+electionMap.year.addEventListener("change", () => {
+  if (electionMap.year.value === "2022" && electionMap.metric.value === "change") electionMap.metric.value = "winner";
+  refreshMapCandidates();
+  syncMapPlaces();
 });
-electionMap.first.value = "1";
-electionMap.second.value = "4";
 [electionMap.first, electionMap.second].forEach((field, index, fields) => {
   field.addEventListener("change", () => {
     const other = fields[1 - index];
-    if (field.value === other.value) other.selectedIndex = (field.selectedIndex + 1) % historicalNames.length;
+    if (field.value === other.value) other.selectedIndex = (field.selectedIndex + 1) % other.options.length;
     renderElectionMap();
   });
 });
-electionMap.metric.addEventListener("change", renderElectionMap);
+electionMap.metric.addEventListener("change", () => {
+  if (electionMap.metric.value === "change") electionMap.year.value = "2026";
+  refreshMapCandidates();
+  renderElectionMap();
+});
 electionMap.town.addEventListener("change", syncMapPlaces);
 electionMap.place.addEventListener("change", renderMapDetail);
 electionMap.svg.addEventListener("click", event => {
@@ -325,11 +371,13 @@ electionMap.svg.addEventListener("click", event => {
   renderMapDetail();
 });
 document.querySelector("#map-detail-link").addEventListener("click", () => {
-  const record = mapByKey.get(electionMap.place.value);
+  const record = selectedMapRecord();
+  villageYear.value = electionMap.year.value;
   villageTown.value = record.town;
-  changeVillageTown();
+  changeVillageYear();
   villageName.value = record.name;
   drawVillageDetail();
 });
 if (new URLSearchParams(location.search).get("map") === "population") electionMap.metric.value = "population";
+refreshMapCandidates();
 syncMapPlaces();
