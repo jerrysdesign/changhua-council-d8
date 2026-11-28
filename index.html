@@ -118,9 +118,40 @@
 
     <section class="section" id="votes">
       <div class="section-head">
-        <div><p class="eyebrow">2022 年開票紀錄</p><h2>第八選區開票圖表</h2></div>
-        <p>從全區得票排行看席次，再比較四鄉鎮的投票參與及候選人得票分布。<a href="https://votetw.com/wiki/2022年彰化縣議員選舉投票結果#第8選舉區">VoteTW 原始資料 ↗</a></p>
+        <div><p class="eyebrow">2026 ／ 2022</p><h2>第八選區開票圖表</h2></div>
+        <p>切換年度，查看全區得票排行及四鄉鎮投票參與。</p>
       </div>
+      <div class="controls">
+        <label for="votes-year">開票年度<select id="votes-year"><option value="2026">2026 年</option><option value="2022">2022 年</option></select></label>
+      </div>
+      <div id="vote-charts-2026">
+        <dl class="election-totals">
+          <div><dt>選舉人數</dt><dd>89,775</dd></div>
+          <div><dt>投票數</dt><dd>59,316</dd></div>
+          <div><dt>投票率</dt><dd>66.07%</dd></div>
+          <div><dt>有效票</dt><dd>57,357</dd></div>
+          <div><dt>無效票</dt><dd>1,959</dd></div>
+        </dl>
+        <div class="historical-grid">
+          <section class="panel historical-chart" aria-labelledby="rank-title-2026">
+            <h3 id="rank-title-2026">2026 全區得票排行</h3>
+            <p class="caption">橫條以最高票者為滿格。得票率以全區有效票為分母。</p>
+            <ol class="ranking" id="ranking-2026"></ol>
+          </section>
+          <section class="panel historical-chart" aria-labelledby="turnout-title-2026">
+            <h3 id="turnout-title-2026">2026 投票參與與票數組成</h3>
+            <p class="caption">各橫條代表該區全部選舉人，右側為投票率。</p>
+            <ul class="segment-legend" aria-label="票數組成圖例">
+              <li class="valid-segment">有效票</li><li class="invalid-segment">無效票</li><li class="absent-segment">未投票</li>
+            </ul>
+            <ul class="bars turnout-bars" id="turnout-bars-2026"></ul>
+            <p class="caption"><a href="https://vote.cec.gov.tw/2026-local/zh-TW/ST/10007080000000000.html">中選會｜四鄉鎮選舉概況</a></p>
+          </section>
+        </div>
+        <p class="caption">看候選人票數和跨屆差距 <a href="#results-2026">開票結果與跨屆比較</a>。</p>
+      </div>
+      <div id="vote-charts-2022" hidden>
+      <p class="caption"><a href="https://www.votetw.com/wiki/2022年彰化縣議員選舉第8選舉區投票結果">VoteTW｜2022 年開票資料</a></p>
       <dl class="election-totals">
         <div><dt>選舉人數</dt><dd>93,776</dd></div>
         <div><dt>投票數</dt><dd>62,332</dd></div>
@@ -172,6 +203,7 @@
         <div id="comparison" class="comparison"></div>
         <details><summary>查看四鄉鎮完整開票表</summary><div class="table-scroll" tabindex="0" role="region" aria-label="四鄉鎮開票表，可橫向捲動"><table id="vote-table"><caption>2022 年第八選區：各鄉鎮有效票與候選人得票</caption><thead></thead><tbody></tbody><tfoot></tfoot></table></div></details>
       </section>
+      </div>
     </section>
 
     <section class="section" id="map" aria-labelledby="map-title">

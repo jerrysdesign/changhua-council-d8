@@ -14,7 +14,7 @@ const turnout = [[40855, 26094], [27305, 18098], [13596, 9171], [12020, 8969]];
 const candidates2026 = [
   ["張國棟", "中國國民黨"], ["洪騰明", "民主進步黨"], ["謝淑如", "無黨籍"],
   ["黃淑儀", "無黨籍"], ["洪雅婷", "台灣民眾黨"], ["吳淑娟", "無黨籍"],
-  ["曾温泉", "中國國民黨"], ["洪子超", "民主進步黨"], ["洪建興", "無黨籍"]
+  ["曾温泉", "中國國民黨"], ["洪子超", "民主進步黨"], ["洪健興", "無黨籍"]
 ];
 const sums = townships[0].slice(1).map((_, i) =>
   townships.reduce((sum, row) => sum + row[i + 1], 0)
@@ -22,6 +22,7 @@ const sums = townships[0].slice(1).map((_, i) =>
 const totalVotes = sums[0];
 const numbers = new Intl.NumberFormat("zh-TW");
 const percentages = new Intl.NumberFormat("zh-TW", {style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2});
+const votesYear = document.querySelector("#votes-year");
 const first = document.querySelector("#first");
 const second = document.querySelector("#second");
 const metric = document.querySelector("#metric");
@@ -53,6 +54,8 @@ function candidateLink(index, label) {
   link.href = "#compare";
   link.setAttribute("aria-label", "查看" + historicalNames[index] + "的 2022 年得票");
   link.addEventListener("click", () => {
+    votesYear.value = "2022";
+    renderVotesYear();
     first.value = String(index);
     if (first.value === second.value) second.value = "";
     drawComparison();
@@ -228,6 +231,40 @@ function renderTurnout() {
   appendTableRow(table.tFoot, ["全區合計", totalElectors, totalBallots, percentages.format(districtRate), totalVotes, totalBallots - totalVotes]);
 }
 
+function renderCurrentCharts() {
+  const votes = [9135, 8058, 1832, 5643, 4037, 5870, 12102, 10358, 322];
+  const total = votes.reduce((sum, count) => sum + count, 0);
+  const ranked = candidates2026.map(([name, party], index) => ({name, party, count: votes[index]}))
+    .sort((a, b) => b.count - a.count);
+  const ranking = document.querySelector("#ranking-2026");
+  ranked.forEach(({name, party, count}, index) => {
+    const placed = index < 5;
+    const row = barRow(name, numbers.format(count), count / ranked[0].count, placed ? "rank-elected" : "rank-unelected");
+    const identity = element("span", name, "rank-identity");
+    identity.append(element("small", party));
+    row.firstElementChild.replaceWith(identity);
+    const result = element("span", undefined, "rank-result");
+    result.append(row.lastElementChild, element("small", percentages.format(count / total) + (placed ? " ／ 列入席次" : "")));
+    row.append(result);
+    ranking.append(row);
+  });
+
+  const bars = document.querySelector("#turnout-bars-2026");
+  bars.append(turnoutRow("全區", 89775, 59316, total, "district-turnout"));
+  [
+    ["二林鎮", 39841, 25217, 24511],
+    ["芳苑鄉", 25876, 17209, 16558],
+    ["大城鄉", 12589, 8712, 8343],
+    ["竹塘鄉", 11469, 8178, 7945]
+  ].forEach(row => bars.append(turnoutRow(...row)));
+}
+
+function renderVotesYear() {
+  const year = votesYear.value;
+  document.querySelector("#vote-charts-2026").hidden = year !== "2026";
+  document.querySelector("#vote-charts-2022").hidden = year !== "2022";
+}
+
 function drawHeatmap() {
   const local = heatMetric.value === "local";
   const table = document.querySelector("#heat-table");
@@ -301,6 +338,10 @@ heatMetric.addEventListener("change", drawHeatmap);
 renderRoster();
 renderRanking();
 renderTurnout();
+renderCurrentCharts();
+if (location.hash === "#compare") votesYear.value = "2022";
+votesYear.addEventListener("change", renderVotesYear);
+renderVotesYear();
 drawHeatmap();
 drawComparison();
 drawAllocation(totalVotes);
