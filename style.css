@@ -445,3 +445,8 @@ footer a { color: #e7e4f1; }
   .map-controls select { width: 100%; font-size: .82rem; padding-inline: 6px; }
   .map-ramp-labels { font-size: .72rem; }
 }
+
+#results-2026 caption { caption-side: top; padding-bottom: 8px; font-weight: 700; }
+#results-2026 article { margin-top: 14px; }
+#results-2026 article h3 { font-size: 1rem; margin-bottom: 4px; }
+#results-2026 .caption { margin-top: 12px; }

@@ -233,6 +233,13 @@ function renderMapDetail() {
   );
 }
 
+const electors2026ByTown = {
+  "二林鎮": 39841,
+  "芳苑鄉": 25876,
+  "大城鄉": 12589,
+  "竹塘鄉": 11469
+};
+
 function renderPopulationTable(records) {
   const table = document.querySelector("#map-population-table");
   const body = table.querySelector("tbody");
@@ -244,13 +251,15 @@ function renderPopulationTable(records) {
   summary.textContent = `${scope} ${records.length} 個村里・${numbers.format(people)} 人・${numbers.format(households)} 戶`;
   const nextRows = document.createDocumentFragment();
   rows.forEach(record => appendTableRow(nextRows, [
-    record.name, record.town, "待公告", record.population, record.households, record.electors
+    record.name, record.town, "待核對", record.population, record.households, record.electors
   ]));
   body.replaceChildren(nextRows);
   const footer = table.querySelector("tfoot");
   footer.replaceChildren();
   const electors2022 = records.reduce((total, record) => total + record.electors, 0);
-  appendTableRow(footer, ["合計", scope, "待公告", people, households, electors2022]);
+  const electors2026 = electionMap.town.value ? electors2026ByTown[scope] :
+    Object.values(electors2026ByTown).reduce((total, count) => total + count, 0);
+  appendTableRow(footer, ["合計", scope, electors2026, people, households, electors2022]);
 }
 
 function renderElectionMap() {
